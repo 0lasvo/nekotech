@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NekoTech | Dashboard Corporativo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f0f13;
+            --card-bg: #1a1a24;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0b0;
+            --accent-primary: #ff0055; /* Neon Pink */
+            --accent-secondary: #00f3ff; /* Cyan */
+            --accent-tertiary: #7000ff; /* Purple */
+            --success: #00ff9d;
+            --warning: #ffb700;
+            --danger: #ff3333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        h1, h2, h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--card-bg);
+        }
+
+        .brand {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-tertiary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-secondary);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            color: var(--accent-secondary);
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-resico { background: rgba(0, 243, 255, 0.2); color: var(--accent-secondary); }
+        .badge-srl { background: rgba(112, 0, 255, 0.2); color: var(--accent-tertiary); }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--accent-secondary);
+        }
+
+        .risk-high { color: var(--danger); }
+        .risk-med { color: var(--warning); }
+        .risk-low { color: var(--success); }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 1000px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid var(--accent-primary);
+        }
+
+        .section-title {
+            margin: 40px 0 20px 0;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">NekoTech <span style="font-size: 1rem; color: var(--text-secondary); vertical-align: middle;">| Dashboard de Gestión</span></div>
+        <div style="text-align: right;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">Periodo Simulado</div>
+            <div style="font-weight: 600;">Enero - Marzo 2025</div>
+        </div>
+    </div>
+
+    <!-- KPIs Rápidos -->
+    <div class="kpi-grid">
+        <div class="kpi-card" style="border-color: var(--accent-secondary);">
+            <div class="stat-label">Ingresos Totales (3 Meses)</div>
+            <div class="stat-value">$235,400</div>
+            <div style="color: var(--success);">▲ 12% vs Objetivo</div>
+        </div>
+        <div class="kpi-card" style="border-color: var(--accent-primary);">
+            <div class="stat-label">Margen Neto Promedio</div>
+            <div class="stat-value">28.5%</div>
+            <div style="color: var(--warning);">● Estable</div>
+        </div>
+        <div class="kpi-card" style="border-color: var(--accent-tertiary);">
+            <div class="stat-label">NPS (Satisfacción)</div>
+            <div class="stat-value">9.2/10</div>
+            <div style="color: var(--success);">▲ Excelente</div>
+        </div>
+        <div class="kpi-card" style="border-color: var(--success);">
+            <div class="stat-label">Tickets Resueltos</div>
+            <div class="stat-value">142</div>
+            <div style="color: var(--success);">▲ 98% a tiempo</div>
+        </div>
+        <div class="kpi-card" style="border-color: var(--warning);">
+            <div class="stat-label">Punto de Equilibrio</div>
+            <div class="stat-value">45%</div>
+            <div style="color: var(--text-secondary);">Capacidad Operativa</div>
+        </div>
+    </div>
+
+    <div class="grid-container">
+        <!-- Marco Legal -->
+        <div class="card">
+            <div class="card-header">
+                Marco Legal y Fiscal
+                <span class="badge badge-srl">S. de R.L.</span>
+            </div>
+            <table>
+                <tr>
+                    <td>Razón Social</td>
+                    <td>NekoTech S. de R.L.</td>
+                </tr>
+                <tr>
+                    <td>Régimen Fiscal</td>
+                    <td><span class="badge badge-resico">RESICO PM</span></td>
+                </tr>
+                <tr>
+                    <td>RFC</td>
+                    <td>NEK231101XYZ</td>
+                </tr>
+                <tr>
+                    <td>Socios</td>
+                    <td>4 (Resp. Limitada)</td>
+                </tr>
+                <tr>
+                    <td>Obligaciones</td>
+                    <td>ISR, IVA, DIOT (Mensual)</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Proyección Financiera -->
+        <div class="card">
+            <div class="card-header">Distribución de Ingresos</div>
+            <div class="chart-container">
+                <canvas id="incomePieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Evolución Financiera -->
+        <div class="card" style="grid-column: span 2;">
+            <div class="card-header">Flujo de Caja (Simulado 3 Meses)</div>
+            <div class="chart-container">
+                <canvas id="financeLineChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Gestión Ágil & Riesgos</h2>
+
+    <div class="grid-container">
+        <!-- Sprint Status -->
+        <div class="card">
+            <div class="card-header">
+                Sprint Actual: "Lanzamiento v1.0"
+                <span class="badge" style="background: var(--success); color: #000;">Activo</span>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>Progreso del Sprint</span>
+                    <span>85%</span>
+                </div>
+                <div style="width: 100%; background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px;">
+                    <div style="width: 85%; background: var(--accent-secondary); height: 100%; border-radius: 4px;"></div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarea</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Diseño UI Otaku</td>
+                        <td style="color: var(--success);">Completado</td>
+                    </tr>
+                    <tr>
+                        <td>Base de Datos</td>
+                        <td style="color: var(--success);">Completado</td>
+                    </tr>
+                    <tr>
+                        <td>Integración Pagos</td>
+                        <td style="color: var(--warning);">En Proceso</td>
+                    </tr>
+                    <tr>
+                        <td>Testing Final</td>
+                        <td style="color: var(--text-secondary);">Pendiente</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Burndown Chart -->
+        <div class="card">
+            <div class="card-header">Sprint Burndown Chart</div>
+            <div class="chart-container">
+                <canvas id="burndownChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Matriz de Riesgos -->
+        <div class="card" style="grid-column: span 2;">
+            <div class="card-header">Matriz de Riesgos y Control Interno</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Riesgo Identificado</th>
+                        <th>Probabilidad</th>
+                        <th>Impacto</th>
+                        <th>Acción Preventiva</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Aumento precios hardware</td>
+                        <td class="risk-high">Alta</td>
+                        <td class="risk-med">Medio</td>
+                        <td>Stock de seguridad y contratos fijos</td>
+                    </tr>
+                    <tr>
+                        <td>Fallas en paquetería</td>
+                        <td class="risk-med">Media</td>
+                        <td class="risk-high">Alto</td>
+                        <td>Seguro de envío obligatorio</td>
+                    </tr>
+                    <tr>
+                        <td>Ciberataque a tienda</td>
+                        <td class="risk-low">Baja</td>
+                        <td class="risk-high">Crítico</td>
+                        <td>Firewall, SSL y backups diarios</td>
+                    </tr>
+                    <tr>
+                        <td>Rotación de personal</td>
+                        <td class="risk-med">Media</td>
+                        <td class="risk-med">Medio</td>
+                        <td>Incentivos y cultura laboral otaku</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Configuración Global de Gráficos
+        Chart.defaults.color = '#a0a0b0';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
+        Chart.defaults.font.family = "'Outfit', sans-serif";
+
+        // 1. Gráfico de Distribución de Ingresos (Pie)
+        const ctxPie = document.getElementById('incomePieChart').getContext('2d');
+        new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Venta Hardware', 'Ensambles', 'Accesorios', 'Servicios'],
+                datasets: [{
+                    data: [60, 20, 15, 5],
+                    backgroundColor: [
+                        '#ff0055', // Pink
+                        '#00f3ff', // Cyan
+                        '#7000ff', // Purple
+                        '#ffb700'  // Yellow
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' }
+                }
+            }
+        });
+
+        // 2. Gráfico Financiero (Line/Bar Combo)
+        const ctxFinance = document.getElementById('financeLineChart').getContext('2d');
+        new Chart(ctxFinance, {
+            type: 'bar',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo'],
+                datasets: [
+                    {
+                        label: 'Ingresos',
+                        data: [68000, 75000, 92400],
+                        backgroundColor: 'rgba(0, 243, 255, 0.5)',
+                        borderColor: '#00f3ff',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Gastos',
+                        data: [55000, 58000, 62000],
+                        backgroundColor: 'rgba(255, 0, 85, 0.5)',
+                        borderColor: '#ff0055',
+                        borderWidth: 1
+                    },
+                    {
+                        type: 'line',
+                        label: 'Utilidad Neta',
+                        data: [13000, 17000, 30400],
+                        borderColor: '#00ff9d',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // 3. Burndown Chart (Sprint)
+        const ctxBurn = document.getElementById('burndownChart').getContext('2d');
+        new Chart(ctxBurn, {
+            type: 'line',
+            data: {
+                labels: ['Día 1', 'Día 3', 'Día 5', 'Día 7', 'Día 10', 'Día 14'],
+                datasets: [
+                    {
+                        label: 'Ideal',
+                        data: [100, 80, 60, 40, 20, 0],
+                        borderColor: 'rgba(255, 255, 255, 0.2)',
+                        borderDash: [5, 5],
+                        borderWidth: 2,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'Real',
+                        data: [100, 85, 55, 45, 15, 5], // Simulación de avance
+                        borderColor: '#7000ff',
+                        backgroundColor: 'rgba(112, 0, 255, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 100 }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
